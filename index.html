@@ -307,7 +307,9 @@ function checkOffline(){
 }
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  navigator.serviceWorker.register("sw.js").catch(()=>{});
+  navigator.serviceWorker.register("sw.js").then(r=>{ try{ r.update(); }catch(e){} }).catch(()=>{});
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if(!reloaded){ reloaded=true; location.reload(); } });
 }
 
 // On launch: if today is a port day, open that port

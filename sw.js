@@ -1,5 +1,5 @@
 // Service worker: precache everything, serve cache-first so the app works fully offline.
-const CACHE = "crociera-2026-8a5c8e361d";
+const CACHE = "crociera-2026-32d0ae9af7";
 const FILES = [
   "./",
   "./index.html",
@@ -25,6 +25,19 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  // Pages: network first (fresh when online, 4 s timeout), cache when offline.
+  if (req.mode === "navigate") {
+    e.respondWith(
+      Promise.race([
+        fetch(req).then((res) => {
+          if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put("./index.html", copy)); }
+          return res;
+        }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000)),
+      ]).catch(() => caches.match("./index.html"))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {
       if (hit) return hit;
