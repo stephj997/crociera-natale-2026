@@ -148,6 +148,11 @@ li{margin:7px 0}
 .tabbar a .ic{display:block;font-size:21px;line-height:1.15}
 .tabbar a.on{color:var(--blue)}
 @media (min-width:700px){body{font-size:18px}}
+
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.photobtn{background:#fff;color:var(--ink,#1d2a3a);border:1.5px solid rgba(0,0,0,.15)}
+.pois{display:grid;grid-template-columns:1fr auto;column-gap:8px}
+.pois a.pfoto{justify-content:center;width:48px;padding:12px 0;color:var(--blue)}
 </style>
 </head>
 <body>
@@ -171,12 +176,15 @@ function nowMins(){ const d = new Date(); return d.getHours()*60 + d.getMinutes(
 function fmtLeft(m){ const h = Math.floor(m/60), r = m%60; return (h ? h+" h " : "") + r + " min"; }
 function stars(t){ return t.replace(/(★+)/g, '<span class="stars">$1</span>'); }
 function mapBtn(url, txt="Google Maps"){ return url ? `<a class="mapbtn" href="${url}" target="_blank" rel="noopener">${PIN}${txt}</a>` : ""; }
+const CAM = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>';
+function photoUrl(mapsUrl){ try{ const q=new URL(mapsUrl).searchParams.get("query")||new URL(mapsUrl).searchParams.get("destination"); return q ? "https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q) : ""; }catch(e){ return ""; } }
+function photoBtn(mapsUrl, txt="Foto"){ const u=photoUrl(mapsUrl||""); return u ? `<a class="mapbtn photobtn" href="${u}" target="_blank" rel="noopener">${CAM}${txt}</a>` : ""; }
 
 function renderBlock(b, port){
   switch(b.k){
     case "p": return `<p>${b.text}</p>`;
     case "small": return `<p class="small">${b.text}</p>`;
-    case "h2": return b.maps ? `<div class="h2row"><h4>${stars(b.text)}</h4>${mapBtn(b.maps,"Maps")}</div>` : `<h4>${stars(b.text)}</h4>`;
+    case "h2": return b.maps ? `<div class="h2row"><h4>${stars(b.text)}</h4><span class="btns">${photoBtn(b.maps)}${mapBtn(b.maps,"Maps")}</span></div>` : `<h4>${stars(b.text)}</h4>`;
     case "ul": return `<ul>${b.items.map(i=>`<li>${i}</li>`).join("")}</ul>`;
     case "box": return `<div class="box ${b.tone}">${b.title?`<div class="bt">${b.title}</div>`:""}${b.items.map(i=>`<p>${i}</p>`).join("")}</div>`;
     case "schedule": {
@@ -189,11 +197,11 @@ function renderBlock(b, port){
       }).join("")}</ul>`;
     }
     case "table": return `<div class="rows">${b.rows.map(r=>`<div class="r"><div class="k">${r[0]}</div>${r.slice(1).map((c,i)=>`<div class="f">${b.head.length>2?`<i class="lbl">${b.head[i+1]}</i>`:""}${c}</div>`).join("")}</div>`).join("")}</div>`;
-    case "stop": return `<div class="card stop"><h5>${stars(b.title)}</h5><div>${b.text}</div>${mapBtn(b.maps,"Apri in Google Maps")}</div>`;
+    case "stop": return `<div class="card stop"><h5>${stars(b.title)}</h5><div>${b.text}</div><div class="btns">${mapBtn(b.maps,"Apri in Google Maps")}${photoBtn(b.maps,"Vedi foto")}</div></div>`;
     case "img": return `<img class="mapimg" src="${b.src}" alt="Mappa schematica" data-zoom>`+`<p class="small">Tocca la mappa per ingrandirla. Schema indicativo, non in scala.</p>`;
     case "gmap": return `<div class="card gmap"><h5>${b.title}</h5><img class="mapimg" src="${b.src}" alt="${b.title}" data-zoom><p class="small">Tocca per ingrandire.</p><p class="legend">${b.legend}</p></div>`;
     case "legs": return `<ol class="legs">${b.items.map(l=>`<li class="leg ${l.ret?"ret":""}"><div class="lh"><span class="li">${l.icon}</span><div><div class="lt">${l.t}</div><div class="lm">${l.when} · ${l.dur} · ${l.cost}</div></div></div><p>${l.how}</p><a class="mapbtn" href="${l.url}" target="_blank" rel="noopener">${PIN}Naviga con Google Maps</a></li>`).join("")}</ol>`;
-    case "pois": return `<h4>Punti di interesse su Google Maps</h4><p class="small">Serve la connessione per aprire Google Maps.</p><div class="pois">${b.items.map(p=>`<a href="${p.url}" target="_blank" rel="noopener"><span>${p.label}</span><span class="go">${PIN.replace('<svg','<svg width="14" height="14"')} Apri</span></a>`).join("")}</div>`;
+    case "pois": return `<h4>Punti di interesse su Google Maps</h4><p class="small">Serve la connessione. 📷 apre le foto del posto.</p><div class="pois">${b.items.map(p=>`<a href="${p.url}" target="_blank" rel="noopener"><span>${p.label}</span><span class="go">${PIN.replace('<svg','<svg width="14" height="14"')} Apri</span></a>${photoUrl(p.url)?`<a class="pfoto" href="${photoUrl(p.url)}" target="_blank" rel="noopener" aria-label="Foto di ${p.label}">${CAM.replace('<svg','<svg width="16" height="16"')}</a>`:""}`).join("")}</div>`;
   }
   return "";
 }
