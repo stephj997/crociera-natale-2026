@@ -1,5 +1,5 @@
 // Service worker: precache everything, serve cache-first so the app works fully offline.
-const CACHE = "crociera-2026-8d976f1682";
+const CACHE = "crociera-2026-a393e21b5f";
 const FILES = [
   "./",
   "./index.html",
